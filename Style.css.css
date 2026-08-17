@@ -1,0 +1,195 @@
+const tiles = document.querySelectorAll(".tile");
+const statusText = document.getElementById("status");
+const restartButton = document.getElementById("restart");
+
+let currentPlayer = "X";
+
+let gameActive = true;
+
+let gameBoard = [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+];
+
+
+const winningCombinations = [
+
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+
+    [0, 4, 8],
+    [2, 4, 6]
+
+];
+
+
+// TILE CLICK
+
+tiles.forEach(tile => {
+
+    tile.addEventListener("click", () => {
+
+        const index = tile.dataset.index;
+
+
+        // Prevent clicking an occupied tile
+
+        if (
+            gameBoard[index] !== "" ||
+            !gameActive
+        ) {
+            return;
+        }
+
+
+        // Put player's symbol in the board
+
+        gameBoard[index] = currentPlayer;
+
+        tile.textContent = currentPlayer;
+
+
+        // Give X and O different colors
+
+        if (currentPlayer === "X") {
+
+            tile.classList.add("x");
+
+        } else {
+
+            tile.classList.add("o");
+
+        }
+
+
+        // Glow animation
+
+        tile.classList.add("selected");
+
+
+        // Check game result
+
+        checkWinner();
+
+    });
+
+});
+
+
+// CHECK WINNER
+
+function checkWinner() {
+
+    for (let combination of winningCombinations) {
+
+        const a = combination[0];
+        const b = combination[1];
+        const c = combination[2];
+
+
+        if (
+            gameBoard[a] !== "" &&
+            gameBoard[a] === gameBoard[b] &&
+            gameBoard[a] === gameBoard[c]
+        ) {
+
+            // Highlight winning tiles
+
+            tiles[a].classList.add("winner");
+            tiles[b].classList.add("winner");
+            tiles[c].classList.add("winner");
+
+
+            statusText.textContent =
+                `🎉 Player ${currentPlayer} Wins!`;
+
+
+            gameActive = false;
+
+            return;
+        }
+
+    }
+
+
+    // CHECK DRAW
+
+    if (!gameBoard.includes("")) {
+
+        statusText.textContent =
+            "🤝 It's a Draw!";
+
+        gameActive = false;
+
+        return;
+    }
+
+
+    // SWITCH PLAYER
+
+    currentPlayer =
+        currentPlayer === "X" ? "O" : "X";
+
+
+    statusText.textContent =
+        `Player ${currentPlayer}'s Turn`;
+
+}
+
+
+// RESTART GAME
+
+restartButton.addEventListener(
+    "click",
+    restartGame
+);
+
+
+function restartGame() {
+
+    gameBoard = [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    ];
+
+
+    currentPlayer = "X";
+
+    gameActive = true;
+
+
+    statusText.textContent =
+        "Player X's Turn";
+
+
+    tiles.forEach(tile => {
+
+        tile.textContent = "";
+
+        tile.classList.remove("x");
+        tile.classList.remove("o");
+        tile.classList.remove("selected");
+        tile.classList.remove("winner");
+
+    });
+
+}
